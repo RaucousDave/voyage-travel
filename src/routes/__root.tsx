@@ -39,8 +39,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
-      <body className="bg-surface text-on-surface font-body-md antialiased selection:bg-primary-container selection:text-white min-h-screen flex flex-col">
-        <div className="app-shell flex min-h-screen flex-col">
+      <body>
+        <div className="app-shell">
           <SiteHeader />
           {children}
           <Footer />

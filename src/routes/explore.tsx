@@ -1,4 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+
 
 export const Route = createFileRoute('/explore')({
   component: ExplorePage,
@@ -9,7 +11,7 @@ const cards = [
     slug: 'kyoto-quiet-season',
     tags: ['Japan'],
     duration: '12 Days',
-    route: 'Tokyo • Kyoto • Hakone',
+    route: 'Tokyo · Kyoto · Hakone',
     title: 'The Zen Route: Modern & Traditional Japan',
     price: '$4,250',
     favorite: false,
@@ -20,7 +22,7 @@ const cards = [
     slug: 'amalfi-dream',
     tags: ['Italy', 'Culinary'],
     duration: '8 Days',
-    route: 'Florence • Siena • Chianti',
+    route: 'Florence · Siena · Chianti',
     title: 'Tuscan Harvest: A Culinary Journey',
     price: '$3,800',
     favorite: false,
@@ -31,7 +33,7 @@ const cards = [
     slug: 'marrakech-dusk',
     tags: ['Costa Rica'],
     duration: '10 Days',
-    route: 'Arenal • Monteverde • Manuel Antonio',
+    route: 'Arenal · Monteverde · Manuel Antonio',
     title: 'Pura Vida Retreat: Cloud Forests & Coastlines',
     price: '$2,950',
     favorite: true,
@@ -41,218 +43,245 @@ const cards = [
 ]
 
 function ExplorePage() {
+  const [selectedTheme, setSelectedTheme] = useState('Luxury')
+  const [favorites, setFavorites] = useState<Record<string, boolean>>({ 'marrakech-dusk': true })
+  const [viewMode, setViewMode] = useState<'grid' | 'map'>('grid')
+  const [journeyCount, setJourneyCount] = useState(3)
+  const [filterRegion, setFilterRegion] = useState({ Europe: false, Asia: true, Americas: false, Africa: false })
+  const [showMobileFilters, setShowMobileFilters] = useState(false)
+
+  const toggleFavorite = (slug: string, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    setFavorites(prev => ({ ...prev, [slug]: !prev[slug] }))
+  }
+
+  const handleClearAll = () => {
+    setSelectedTheme('')
+    setFilterRegion({ Europe: false, Asia: false, Americas: false, Africa: false })
+  }
+
+  const displayCards = cards.slice(0, journeyCount)
+
   return (
-    <main className="flex-grow flex flex-col md:flex-row w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-md gap-gutter">
-      <aside className="w-full md:w-64 flex-shrink-0 mb-stack-md md:mb-0 sticky top-[100px] h-fit hidden md:block">
-        <div className="bg-surface-container-lowest rounded-[20px] p-6 shadow-ambient border border-outline-variant/20">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-label-md text-label-md text-on-surface uppercase tracking-wider">Filters</h2>
-            <button className="text-secondary text-sm hover:underline font-label-md" type="button">
-              Clear All
+    <main className="bg-[#F8F9FA] min-h-screen py-10">
+      <div className="max-w-[1280px] mx-auto px-6 flex flex-col md:flex-row gap-8">
+        {/* Filters Sidebar */}
+        <aside className={`w-full md:w-64 shrink-0 ${showMobileFilters ? 'block' : 'hidden md:block'}`}>
+          <div className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-sm space-y-6">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-gray-700">FILTERS</h2>
+              <button onClick={handleClearAll} className="text-xs text-[#A85526] hover:underline" type="button">
+                Clear All
+              </button>
+            </div>
+
+            {/* Region */}
+            <div className="border-b border-gray-100 pb-6">
+              <h3 className="font-serif font-bold text-gray-900 mb-3 text-base">Region</h3>
+              <div className="space-y-2.5 text-xs text-gray-600">
+                {(['Europe', 'Asia', 'Americas', 'Africa'] as const).map((reg) => (
+                  <label key={reg} className="flex items-center gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={filterRegion[reg]}
+                      onChange={(e) => setFilterRegion({ ...filterRegion, [reg]: e.target.checked })}
+                      className="rounded accent-[#0D3B36]"
+                    />
+                    <span className={filterRegion[reg] ? 'font-semibold text-gray-900' : ''}>{reg}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            {/* Duration */}
+            <div className="border-b border-gray-100 pb-6">
+              <h3 className="font-serif font-bold text-gray-900 mb-3 text-base">Duration</h3>
+              <div className="space-y-2.5 text-xs text-gray-600">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input type="radio" name="duration" className="accent-[#0D3B36]" />
+                  <span>1-3 Days</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input type="radio" name="duration" defaultChecked className="accent-[#0D3B36]" />
+                  <span className="font-semibold text-gray-900">4-7 Days</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input type="radio" name="duration" className="accent-[#0D3B36]" />
+                  <span>8-14 Days</span>
+                </label>
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input type="radio" name="duration" className="accent-[#0D3B36]" />
+                  <span>14+ Days</span>
+                </label>
+              </div>
+            </div>
+
+            {/* Theme */}
+            <div>
+              <h3 className="font-serif font-bold text-gray-900 mb-3 text-base">Theme</h3>
+              <div className="flex flex-wrap gap-2 text-xs">
+                {['Cultural', 'Luxury', 'Adventure', 'Nature', 'Culinary'].map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setSelectedTheme(selectedTheme === t ? '' : t)}
+                    className={`px-3 py-1.5 rounded-full border transition-colors ${
+                      selectedTheme === t
+                        ? 'bg-[#FDF4F0] text-[#A85526] border-[#A85526]/20 font-medium'
+                        : 'border-gray-200 text-gray-600 hover:border-gray-300'
+                    }`}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowMobileFilters(false)}
+              className="w-full bg-[#0D3B36] text-white py-3 rounded-xl font-medium text-xs hover:bg-[#082824] transition-colors"
+              type="button"
+            >
+              Apply Filters
             </button>
           </div>
+        </aside>
 
-          <div className="mb-6 border-b border-outline-variant/30 pb-6">
-            <h3 className="font-headline-md text-[18px] mb-4 text-primary">Region</h3>
-            <div className="space-y-3">
-              <FilterInput type="checkbox" label="Europe" />
-              <FilterInput type="checkbox" label="Asia" checked />
-              <FilterInput type="checkbox" label="Americas" />
-              <FilterInput type="checkbox" label="Africa" />
+        {/* Right Content */}
+        <div className="flex-1">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+            <div>
+              <h1 className="text-[#0D3B36] font-normal text-xs mb-1">Curated Itineraries</h1>
+              <p className="text-gray-600 text-sm font-light">24 exceptional journeys found for your criteria.</p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowMobileFilters(!showMobileFilters)}
+                className="md:hidden flex items-center gap-1.5 bg-white border border-gray-200 px-3 py-2 rounded-xl text-xs text-gray-700"
+                type="button"
+              >
+                <span className="material-symbols-outlined text-base">tune</span>
+                Filters
+              </button>
+
+              <div className="relative">
+                <select className="bg-white border border-gray-200 rounded-xl px-4 py-2 text-xs font-medium text-gray-700 appearance-none pr-8 cursor-pointer focus:outline-none">
+                  <option>Recommended</option>
+                  <option>Price: Low to High</option>
+                  <option>Price: High to Low</option>
+                </select>
+                <span className="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 text-base pointer-events-none">
+                  expand_more
+                </span>
+              </div>
+
+              <div className="flex bg-white border border-gray-200 rounded-xl p-1">
+                <button
+                  aria-label="Grid view"
+                  onClick={() => setViewMode('grid')}
+                  className={`p-1 rounded transition-colors ${viewMode === 'grid' ? 'text-gray-900 bg-gray-100' : 'text-gray-400'}`}
+                  type="button"
+                >
+                  <span className="material-symbols-outlined text-lg">grid_view</span>
+                </button>
+                <button
+                  aria-label="Map view"
+                  onClick={() => setViewMode('map')}
+                  className={`p-1 rounded transition-colors ${viewMode === 'map' ? 'text-gray-900 bg-gray-100' : 'text-gray-400'}`}
+                  type="button"
+                >
+                  <span className="material-symbols-outlined text-lg">map</span>
+                </button>
+              </div>
             </div>
           </div>
 
-          <div className="mb-6 border-b border-outline-variant/30 pb-6">
-            <h3 className="font-headline-md text-[18px] mb-4 text-primary">Duration</h3>
-            <div className="space-y-3">
-              <FilterInput type="radio" name="duration" label="1-3 Days" />
-              <FilterInput type="radio" name="duration" label="4-7 Days" checked />
-              <FilterInput type="radio" name="duration" label="8-14 Days" />
-              <FilterInput type="radio" name="duration" label="14+ Days" />
+          {/* Grid vs Map View */}
+          {viewMode === 'map' ? (
+            <div className="bg-white rounded-3xl border border-gray-200 p-12 text-center text-gray-500 space-y-3 mb-8">
+              <span className="material-symbols-outlined text-4xl text-[#0D3B36]">map</span>
+              <h3 className="font-serif text-lg font-bold text-gray-900">Interactive Map Preview</h3>
+              <p className="text-xs">Showing 24 locations across Japan, Italy, Morocco and Costa Rica.</p>
             </div>
-          </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+              {displayCards.map((card) => (
+                <Link
+                  key={card.title}
+                  to="/itineraries/$slug"
+                  params={{ slug: card.slug }}
+                  className="bg-white rounded-2xl overflow-hidden border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow group flex flex-col relative"
+                >
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute top-3 left-3 flex gap-1.5">
+                      {card.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="bg-white/90 backdrop-blur-md text-gray-800 text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => toggleFavorite(card.slug, e)}
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur-md flex items-center justify-center text-gray-700 hover:text-red-500 transition-colors"
+                    >
+                      <span className={`material-symbols-outlined text-base ${favorites[card.slug] ? 'text-red-500' : ''}`}>
+                        favorite
+                      </span>
+                    </button>
+                  </div>
 
-          <div>
-            <h3 className="font-headline-md text-[18px] mb-4 text-primary">Theme</h3>
-            <div className="flex flex-wrap gap-2">
-              <button className="px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant font-label-md hover:border-primary hover:text-primary transition-all" type="button">
-                Cultural
-              </button>
-              <button className="px-4 py-2 rounded-full bg-secondary-container/20 text-secondary border border-secondary/30 font-label-md transition-all" type="button">
-                Luxury
-              </button>
-              <button className="px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant font-label-md hover:border-primary hover:text-primary transition-all" type="button">
-                Adventure
-              </button>
-              <button className="px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant font-label-md hover:border-primary hover:text-primary transition-all" type="button">
-                Nature
-              </button>
-              <button className="px-4 py-2 rounded-full border border-outline-variant text-on-surface-variant font-label-md hover:border-primary hover:text-primary transition-all" type="button">
-                Culinary
-              </button>
+                  <div className="p-5 flex flex-col flex-1 justify-between">
+                    <div>
+                      <div className="text-[11px] text-gray-400 font-medium mb-1.5 flex items-center gap-1">
+                        <span className="material-symbols-outlined text-xs">schedule</span>
+                        {card.duration} · {card.route}
+                      </div>
+                      <h3 className="font-serif text-base font-bold text-gray-900 leading-snug mb-4 group-hover:text-[#0D3B36] transition-colors">
+                        {card.title}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-gray-100 text-xs">
+                      <div>
+                        <span className="text-[10px] text-gray-400 block">From</span>
+                        <span className="font-bold text-gray-900 text-sm">{card.price}</span>
+                      </div>
+                      <span className="text-[#0D3B36] font-medium flex items-center gap-1 text-[11px] group-hover:translate-x-0.5 transition-transform">
+                        View Details <span className="material-symbols-outlined text-xs">arrow_forward</span>
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
             </div>
-          </div>
+          )}
 
-          <button className="w-full mt-8 bg-primary-container text-white font-label-md py-3 rounded-xl hover:bg-primary transition-colors" type="button">
-            Apply Filters
-          </button>
-        </div>
-      </aside>
-
-      <div className="flex-grow flex flex-col">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-stack-md gap-4">
-          <div>
-            <h1 className="font-headline-lg-mobile md:font-headline-lg text-primary mb-1">Curated Itineraries</h1>
-            <p className="font-body-md text-on-surface-variant">24 exceptional journeys found for your criteria.</p>
-          </div>
-
-          <div className="flex items-center gap-4 w-full sm:w-auto">
-            <button className="md:hidden flex items-center gap-2 px-4 py-2 border border-outline-variant rounded-xl font-label-md text-primary" type="button">
-              <span className="material-symbols-outlined text-[20px]">tune</span>
-              Filters
+          {/* Load More */}
+          <div className="flex justify-center">
+            <button
+              onClick={() => setJourneyCount(prev => Math.min(prev + 3, cards.length))}
+              className="bg-white border border-gray-300 text-gray-700 px-6 py-2.5 rounded-xl text-xs font-semibold hover:bg-gray-50 flex items-center gap-2 cursor-pointer"
+              type="button"
+            >
+              Load More Journeys <span className="material-symbols-outlined text-sm">expand_more</span>
             </button>
-
-            <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0">
-              <select className="appearance-none w-full bg-surface-container-lowest border border-outline-variant rounded-xl pl-4 pr-10 py-2.5 font-label-md text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary shadow-sm cursor-pointer" defaultValue="Recommended">
-                <option>Recommended</option>
-                <option>Price: Low to High</option>
-                <option>Price: High to Low</option>
-                <option>Duration: Short to Long</option>
-              </select>
-              <span className="material-symbols-outlined absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
-            </div>
-
-            <div className="hidden sm:flex bg-surface-container-high rounded-xl p-1 shadow-inner border border-outline-variant/30">
-              <button aria-label="Grid View" className="p-1.5 rounded-lg bg-surface-container-lowest text-primary shadow-sm transition-all" type="button">
-                <span className="material-symbols-outlined text-[20px]">grid_view</span>
-              </button>
-              <button aria-label="Map View" className="p-1.5 rounded-lg text-on-surface-variant hover:text-primary transition-all" type="button">
-                <span className="material-symbols-outlined text-[20px]">map</span>
-              </button>
-            </div>
           </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter">
-          {cards.map((card) => (
-            <ItineraryCard key={card.title} {...card} />
-          ))}
-          <SkeletonCard />
-          <SkeletonCard className="hidden sm:flex" />
-          <SkeletonCard className="hidden lg:flex" />
-        </div>
-
-        <div className="mt-stack-lg flex justify-center">
-          <button className="px-8 py-3 border-2 border-outline-variant text-primary font-label-md rounded-xl hover:border-primary transition-colors flex items-center gap-2" type="button">
-            Load More Journeys
-            <span className="material-symbols-outlined text-[20px]">expand_more</span>
-          </button>
         </div>
       </div>
     </main>
   )
 }
 
-function FilterInput({
-  type,
-  label,
-  checked = false,
-  name,
-}: {
-  type: 'checkbox' | 'radio'
-  label: string
-  checked?: boolean
-  name?: string
-}) {
-  return (
-    <label className="flex items-center gap-3 cursor-pointer group">
-      <input
-        className={`${type === 'checkbox' ? 'form-checkbox rounded' : 'form-radio'} h-5 w-5 text-primary border-outline focus:ring-primary focus:ring-offset-0 bg-surface-container-lowest`}
-        defaultChecked={checked}
-        name={name}
-        type={type}
-      />
-      <span className="font-body-md text-on-surface-variant group-hover:text-primary transition-colors">{label}</span>
-    </label>
-  )
-}
 
-function ItineraryCard({
-  slug,
-  tags,
-  duration,
-  route,
-  title,
-  price,
-  favorite,
-  image,
-}: {
-  slug: string
-  tags: string[]
-  duration: string
-  route: string
-  title: string
-  price: string
-  favorite: boolean
-  image: string
-}) {
-  return (
-    <Link className="group bg-surface-container-lowest rounded-[20px] overflow-hidden shadow-ambient hover:shadow-lg transition-all duration-300 border border-outline-variant/10 flex flex-col h-full cursor-pointer relative" params={{ slug }} to="/itineraries/$slug">
-      <div className="absolute top-4 left-4 z-10 flex gap-2">
-        {tags.map((tag, index) => (
-          <span key={tag} className={index === 1 ? 'bg-secondary-container/90 backdrop-blur-sm text-on-secondary-container font-label-md text-xs px-3 py-1.5 rounded-full border border-white/20 shadow-sm' : 'bg-surface-container-lowest/90 backdrop-blur-sm text-primary font-label-md text-xs px-3 py-1.5 rounded-full border border-white/20 shadow-sm'}>
-            {tag}
-          </span>
-        ))}
-      </div>
-
-      <div className="absolute top-4 right-4 z-10">
-        <button className={favorite ? 'bg-surface-container-lowest/80 backdrop-blur-md p-2 rounded-full text-error transition-colors shadow-sm' : 'bg-surface-container-lowest/80 backdrop-blur-md p-2 rounded-full text-on-surface-variant hover:text-error transition-colors shadow-sm'} type="button">
-          <span className={favorite ? 'material-symbols-outlined text-[20px] icon-fill' : 'material-symbols-outlined text-[20px]'}>
-            favorite
-          </span>
-        </button>
-      </div>
-
-      <div className="aspect-[4/3] w-full overflow-hidden">
-        <img className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out" src={image} alt={title} />
-      </div>
-
-      <div className="p-5 flex flex-col flex-grow">
-        <div className="flex items-center gap-2 mb-2 text-on-surface-variant font-label-md text-[12px]">
-          <span className="material-symbols-outlined text-[16px]">schedule</span>
-          <span>{duration}</span>
-          <span className="w-1 h-1 rounded-full bg-outline-variant mx-1" />
-          <span>{route}</span>
-        </div>
-        <h3 className="font-headline-md text-primary mb-3 group-hover:text-secondary transition-colors line-clamp-2">{title}</h3>
-        <div className="mt-auto flex items-end justify-between pt-4 border-t border-outline-variant/20">
-          <div>
-            <span className="block text-xs font-label-md text-on-surface-variant mb-1">From</span>
-            <span className="font-headline-md text-secondary">{price}</span>
-          </div>
-          <span className="font-label-md text-primary group-hover:underline flex items-center gap-1">
-            View Details <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-          </span>
-        </div>
-      </div>
-    </Link>
-  )
-}
-
-function SkeletonCard({ className = '' }: { className?: string }) {
-  return (
-    <article className={`bg-surface-container-lowest rounded-[20px] overflow-hidden shadow-ambient border border-outline-variant/10 flex flex-col h-full opacity-60 ${className}`}>
-      <div className="aspect-[4/3] w-full skeleton-shimmer" />
-      <div className="p-5 flex flex-col flex-grow">
-        <div className="h-4 w-1/2 skeleton-shimmer rounded mb-3" />
-        <div className="h-6 w-full skeleton-shimmer rounded mb-2" />
-        <div className="h-6 w-3/4 skeleton-shimmer rounded mb-6" />
-        <div className="mt-auto flex items-end justify-between pt-4 border-t border-outline-variant/20">
-          <div className="h-8 w-20 skeleton-shimmer rounded" />
-          <div className="h-4 w-24 skeleton-shimmer rounded" />
-        </div>
-      </div>
-    </article>
-  )
-}

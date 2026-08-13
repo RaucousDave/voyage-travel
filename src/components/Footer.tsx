@@ -1,48 +1,87 @@
+import { useState } from 'react'
+
 export default function Footer() {
+  const [email, setEmail] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email) return
+    setSubscribed(true)
+    setTimeout(() => {
+      setEmail('')
+      setSubscribed(false)
+    }, 3000)
+  }
+
   return (
-    <footer className="bg-surface-container-low full-width py-stack-lg border-t border-outline-variant flat no shadows mt-auto">
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-gutter px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto">
-        <div className="flex flex-col gap-4">
-          <div className="font-display-lg text-headline-md text-primary flex items-center gap-2">
-            <span className="material-symbols-outlined text-[24px] text-secondary">explore</span>
+    <footer className="bg-[#F3F4F6] border-t border-gray-200 text-gray-600 text-sm py-16 mt-auto">
+      <div className="max-w-[1280px] mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-10">
+        <div>
+          <div className="flex items-center gap-2 text-xl font-serif font-bold text-[#0D3B36] mb-3">
+            <span className="w-7 h-7 rounded-full bg-[#0D3B36]/10 text-[#0D3B36] flex items-center justify-center text-sm">
+              <span className="material-symbols-outlined text-base">explore</span>
+            </span>
             Voyage
           </div>
-          <p className="font-body-md text-on-surface-variant max-w-xs">
+          <p className="text-gray-500 text-xs leading-relaxed max-w-xs">
             Curating exceptional journeys for the modern explorer. Discover the world with purpose.
           </p>
         </div>
 
-        <FooterColumn title="Company" links={['About Us', 'Careers', 'Press']} />
-        <FooterColumn title="Support" links={['Help Center', 'Privacy Policy', 'Terms of Service']} />
+        <div>
+          <h4 className="font-semibold text-xs text-gray-900 uppercase tracking-wider mb-4">COMPANY</h4>
+          <ul className="space-y-2.5 text-xs text-gray-600">
+            <li><a href="/explore" className="hover:text-[#0D3B36]">About Us</a></li>
+            <li><a href="/explore" className="hover:text-[#0D3B36]">Press</a></li>
+            <li><a href="/explore" className="hover:text-[#0D3B36]">Careers</a></li>
+          </ul>
+        </div>
 
-        <div className="flex flex-col gap-4">
-          <h4 className="font-label-md text-on-surface uppercase tracking-wider mb-2">Newsletter</h4>
-          <p className="font-body-md text-on-surface-variant text-sm">Inspiring destinations delivered weekly.</p>
-          <div className="flex gap-2">
-            <input className="w-full bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2 font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none" placeholder="Your email" type="email" />
-            <button className="bg-primary-container text-white p-2 rounded-lg hover:bg-primary transition-colors" type="button">
-              <span className="material-symbols-outlined">arrow_forward</span>
-            </button>
-          </div>
+        <div>
+          <h4 className="font-semibold text-xs text-gray-900 uppercase tracking-wider mb-4">SUPPORT</h4>
+          <ul className="space-y-2.5 text-xs text-gray-600">
+            <li><a href="/refer" className="hover:text-[#0D3B36]">Help Center</a></li>
+            <li><a href="/refund" className="hover:text-[#0D3B36]">Privacy Policy</a></li>
+            <li><a href="/refund" className="hover:text-[#0D3B36]">Terms of Service</a></li>
+            <li><a href="/refund" className="hover:text-[#0D3B36]">Cookie Preferences</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className="font-semibold text-xs text-gray-900 uppercase tracking-wider mb-2">NEWSLETTER</h4>
+          <p className="text-xs text-gray-500 mb-3">Inspiring destinations delivered weekly.</p>
+
+          {subscribed ? (
+            <div className="bg-[#0D3B36]/10 text-[#0D3B36] p-2.5 rounded-lg text-xs font-semibold text-center">
+              ✓ Subscribed successfully!
+            </div>
+          ) : (
+            <form onSubmit={handleSubscribe} className="flex items-center gap-2">
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Your email"
+                className="bg-white border border-gray-300 rounded-lg px-3 py-2 text-xs w-full focus:outline-none focus:border-[#0D3B36]"
+              />
+              <button
+                type="submit"
+                className="bg-[#0D3B36] text-white p-2 rounded-lg hover:bg-[#082824] transition-colors flex items-center justify-center shrink-0"
+              >
+                <span className="material-symbols-outlined text-sm">arrow_forward</span>
+              </button>
+            </form>
+          )}
         </div>
       </div>
 
-      <div className="px-margin-mobile md:px-margin-desktop max-w-container-max mx-auto mt-stack-md pt-6 border-t border-outline-variant/30 text-center md:text-left">
-        <p className="font-body-md  text-on-surface-variant text-sm">© {new Date().getFullYear()} Voyage Curated Travel. All rights reserved.</p>
+      <div className="max-w-[1280px] mx-auto px-6 mt-12 pt-6 border-t border-gray-200 text-xs text-gray-400">
+        © {new Date().getFullYear()} Voyage Curated Travel. All rights reserved.
       </div>
     </footer>
   )
 }
 
-function FooterColumn({ title, links }: { title: string; links: string[] }) {
-  return (
-    <div className="flex flex-col gap-3">
-      <h4 className="font-label-md text-on-surface uppercase tracking-wider mb-2">{title}</h4>
-      {links.map((link) => (
-        <a key={link} className="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-colors Standard link hover transitions" href="#">
-          {link}
-        </a>
-      ))}
-    </div>
-  )
-}
+

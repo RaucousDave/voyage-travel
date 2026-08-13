@@ -30,54 +30,70 @@ const stays = [
 
 function StaysPage() {
   return (
-    <main className="flex-grow w-full max-w-container-max mx-auto px-margin-mobile md:px-margin-desktop py-stack-lg">
-      <div className="flex flex-col md:flex-row justify-between gap-gutter mb-stack-md">
-        <div>
-          <p className="font-label-md text-label-md text-secondary uppercase tracking-wider mb-3">Curated stays</p>
-          <h1 className="font-headline-lg-mobile md:font-headline-lg text-primary mb-2">Premium places to pause</h1>
-          <p className="font-body-md text-on-surface-variant max-w-2xl">
-            Editorially selected hotels, villas, and retreats matched to Voyage itineraries.
-          </p>
-        </div>
-        <div className="bg-surface-container-lowest border border-outline-variant/20 rounded-[20px] shadow-ambient p-5 h-fit min-w-64">
-          <p className="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider mb-2">Search</p>
-          <div className="flex items-center gap-3 border border-outline-variant rounded-xl px-4 py-3 bg-surface">
-            <span className="material-symbols-outlined text-[20px] text-on-surface-variant">hotel</span>
-            <span className="font-body-md text-on-surface-variant">Any destination</span>
+    <main className="bg-[#F8F9FA] min-h-screen py-12">
+      <div className="max-w-[1280px] mx-auto px-6 space-y-10">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#A85526] bg-[#FDF4F0] px-3 py-1 rounded-full mb-3 inline-block">
+              CURATED STAYS
+            </span>
+            <h1 className="font-serif text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+              Premium Places to Pause
+            </h1>
+            <p className="text-sm text-gray-500 max-w-xl">
+              Editorially selected hotels, villas, and retreats matched to Voyage itineraries.
+            </p>
+          </div>
+
+          <div className="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-sm min-w-[260px]">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-2">
+              SEARCH STAYS
+            </span>
+            <div className="flex items-center gap-3 border border-gray-200 rounded-xl px-3 py-2 bg-gray-50 text-xs text-gray-600">
+              <span className="material-symbols-outlined text-base text-gray-400">hotel</span>
+              <span>Any destination</span>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter">
-        {stays.map((stay) => (
-          <article
-            key={stay.name}
-            className="group bg-surface-container-lowest rounded-[20px] overflow-hidden shadow-ambient hover:shadow-lg transition-all duration-300 border border-outline-variant/10"
-          >
-            <div className="aspect-[4/3] overflow-hidden">
-              <img
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                src={stay.image}
-                alt={stay.name}
-              />
-            </div>
-            <div className="p-5">
-              <p className="font-label-md text-label-md text-secondary uppercase tracking-wider mb-2">{stay.tone}</p>
-              <h2 className="font-headline-md text-primary mb-2">{stay.name}</h2>
-              <p className="font-body-md text-on-surface-variant mb-5">{stay.place}</p>
-              <div className="flex items-end justify-between pt-4 border-t border-outline-variant/20">
-                <div>
-                  <span className="block text-xs font-label-md text-on-surface-variant mb-1">From</span>
-                  <span className="font-headline-md text-secondary">{stay.price}</span>
-                </div>
-                <button className="font-label-md text-primary hover:underline flex items-center gap-1" type="button">
-                  View Stay <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </button>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {stays.map((stay) => (
+            <article
+              key={stay.name}
+              className="bg-white rounded-2xl overflow-hidden border border-gray-200/80 shadow-sm hover:shadow-md transition-shadow group flex flex-col"
+            >
+              <div className="aspect-[4/3] overflow-hidden relative">
+                <img
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  src={stay.image}
+                  alt={stay.name}
+                />
+                <span className="absolute top-3 left-3 bg-black/60 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                  {stay.tone}
+                </span>
               </div>
-            </div>
-          </article>
-        ))}
+              <div className="p-6 flex flex-col flex-1 justify-between">
+                <div>
+                  <h2 className="font-serif text-xl font-bold text-gray-900 mb-1 group-hover:text-[#0D3B36] transition-colors">
+                    {stay.name}
+                  </h2>
+                  <p className="text-xs text-gray-400 mb-6">{stay.place}</p>
+                </div>
+                <div className="flex items-center justify-between pt-4 border-t border-gray-100 text-xs">
+                  <div>
+                    <span className="text-[10px] text-gray-400 block">From</span>
+                    <span className="font-bold text-gray-900 text-sm">{stay.price} <span className="text-[10px] font-normal text-gray-400">/ night</span></span>
+                  </div>
+                  <button className="text-[#0D3B36] font-semibold flex items-center gap-1 hover:underline text-xs" type="button">
+                    View Stay <span className="material-symbols-outlined text-xs">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </main>
   )
 }
+

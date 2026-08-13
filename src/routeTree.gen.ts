@@ -13,8 +13,10 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as FlightsRouteImport } from './routes/flights'
 import { Route as ItinerariesRouteImport } from './routes/itineraries'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ReferRouteImport } from './routes/refer'
 import { Route as RefundRouteImport } from './routes/refund'
+import { Route as RegisterRouteImport } from './routes/register'
 import { Route as StaysRouteImport } from './routes/stays'
 import { Route as VisaRouteImport } from './routes/visa'
 import { Route as ItinerariesSlugRouteImport } from './routes/itineraries/$slug'
@@ -39,6 +41,11 @@ const ItinerariesRoute = ItinerariesRouteImport.update({
   path: '/itineraries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReferRoute = ReferRouteImport.update({
   id: '/refer',
   path: '/refer',
@@ -47,6 +54,11 @@ const ReferRoute = ReferRouteImport.update({
 const RefundRoute = RefundRouteImport.update({
   id: '/refund',
   path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RegisterRoute = RegisterRouteImport.update({
+  id: '/register',
+  path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StaysRoute = StaysRouteImport.update({
@@ -70,8 +82,10 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/flights': typeof FlightsRoute
   '/itineraries': typeof ItinerariesRouteWithChildren
+  '/login': typeof LoginRoute
   '/refer': typeof ReferRoute
   '/refund': typeof RefundRoute
+  '/register': typeof RegisterRoute
   '/stays': typeof StaysRoute
   '/visa': typeof VisaRoute
   '/itineraries/$slug': typeof ItinerariesSlugRoute
@@ -81,8 +95,10 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/flights': typeof FlightsRoute
   '/itineraries': typeof ItinerariesRouteWithChildren
+  '/login': typeof LoginRoute
   '/refer': typeof ReferRoute
   '/refund': typeof RefundRoute
+  '/register': typeof RegisterRoute
   '/stays': typeof StaysRoute
   '/visa': typeof VisaRoute
   '/itineraries/$slug': typeof ItinerariesSlugRoute
@@ -93,8 +109,10 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/flights': typeof FlightsRoute
   '/itineraries': typeof ItinerariesRouteWithChildren
+  '/login': typeof LoginRoute
   '/refer': typeof ReferRoute
   '/refund': typeof RefundRoute
+  '/register': typeof RegisterRoute
   '/stays': typeof StaysRoute
   '/visa': typeof VisaRoute
   '/itineraries/$slug': typeof ItinerariesSlugRoute
@@ -106,8 +124,10 @@ export interface FileRouteTypes {
     | '/explore'
     | '/flights'
     | '/itineraries'
+    | '/login'
     | '/refer'
     | '/refund'
+    | '/register'
     | '/stays'
     | '/visa'
     | '/itineraries/$slug'
@@ -117,8 +137,10 @@ export interface FileRouteTypes {
     | '/explore'
     | '/flights'
     | '/itineraries'
+    | '/login'
     | '/refer'
     | '/refund'
+    | '/register'
     | '/stays'
     | '/visa'
     | '/itineraries/$slug'
@@ -128,8 +150,10 @@ export interface FileRouteTypes {
     | '/explore'
     | '/flights'
     | '/itineraries'
+    | '/login'
     | '/refer'
     | '/refund'
+    | '/register'
     | '/stays'
     | '/visa'
     | '/itineraries/$slug'
@@ -140,8 +164,10 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   FlightsRoute: typeof FlightsRoute
   ItinerariesRoute: typeof ItinerariesRouteWithChildren
+  LoginRoute: typeof LoginRoute
   ReferRoute: typeof ReferRoute
   RefundRoute: typeof RefundRoute
+  RegisterRoute: typeof RegisterRoute
   StaysRoute: typeof StaysRoute
   VisaRoute: typeof VisaRoute
 }
@@ -176,6 +202,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ItinerariesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/refer': {
       id: '/refer'
       path: '/refer'
@@ -188,6 +221,13 @@ declare module '@tanstack/react-router' {
       path: '/refund'
       fullPath: '/refund'
       preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/register': {
+      id: '/register'
+      path: '/register'
+      fullPath: '/register'
+      preLoaderRoute: typeof RegisterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/stays': {
@@ -231,8 +271,10 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   FlightsRoute: FlightsRoute,
   ItinerariesRoute: ItinerariesRouteWithChildren,
+  LoginRoute: LoginRoute,
   ReferRoute: ReferRoute,
   RefundRoute: RefundRoute,
+  RegisterRoute: RegisterRoute,
   StaysRoute: StaysRoute,
   VisaRoute: VisaRoute,
 }
