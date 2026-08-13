@@ -64,6 +64,7 @@ function HomePage() {
 
             <Link
               to="/explore"
+              style={{color: 'white'}}
               className="w-full md:w-auto bg-[#0D3B36] text-white px-7 py-3.5 rounded-xl font-medium text-sm hover:bg-[#082824] transition-colors flex items-center justify-center gap-2 shrink-0"
             >
               Explore <span className="material-symbols-outlined text-base">arrow_forward</span>
@@ -260,5 +261,3 @@ function HomePage() {
     </main>
   )
 }
-
-
